@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anayasa Hukuku 6'lı Vize Simülasyonu — Final Sürümü</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 76px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.48rem;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #062033;
+      border-color: var(--accent);
+    }
+    .tab-btn.general-tab {
+      border-color: rgba(129, 140, 248, 0.6);
+      color: #c7d2fe;
+    }
+    .tab-btn.general-tab.active {
+      background: var(--accent-2);
+      color: #0f172a;
+      border-color: var(--accent-2);
+    }
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mode-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .val { font-size: 1.38rem; font-weight: 800; margin-top: 4px; }
+    .stat .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .stat.flex-card { border-color: rgba(34, 197, 94, 0.4); }
+    .stat.strict-card { border-color: rgba(245, 158, 11, 0.4); }
+    .exam-banner {
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #e0e7ff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .q-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .q-badge.blind {
+      background: rgba(129, 140, 248, 0.18);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .q-text {
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 0 0 12px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button.primary {
+      background: var(--ok);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .feedback {
+      margin-top: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .dual-scores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .score-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #263449;
+      background: #0f172a;
+    }
+    .score-box.flex { border-left: 4px solid var(--ok); }
+    .score-box.strict { border-left: 4px solid var(--warn); }
+    .score-box .title { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .score-box .num { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+    .rubric-box {
+      background: #0f172a;
+      border: 1px solid #263449;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .chip.ok { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    .chip.miss { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .chip.warn { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .model-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .ref-line {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--accent);
+    }
+    .diff-note {
+      font-size: 0.82rem;
+      color: #fcd34d;
+      margin-top: 6px;
+    }
+    @media print {
+      .tabs, .actions, button, .mode-switch { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, header, .stat, .feedback, .rubric-box, .score-box, .exam-banner { background: #fff; color: #000; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Anayasa Hukuku 6'lı Vize Simülasyonu — Final Sürümü</h1>
+      <p>5 Fasikül Sınavı (40 Soru) + <strong>6. Genel Sınav: Karma Vize Simülasyonu</strong> (10 Sentez Soru, kontrol edene kadar başlık/sayfa ipucu gizli). Çift modlu değerlendirme: <strong>Esnek / Gelişim</strong> &amp; <strong>Kıyıcı Hoca</strong>.</p>
+    </header>
+
+    <div class="tabs" id="examTabs"></div>
+
+    <div class="mode-switch">
+      <div style="font-size:0.86rem;color:var(--muted);">
+        Görünüm Modu: <strong style="color:var(--text);">Her iki puanı da karşılaştır</strong> veya tek moda odaklan
+      </div>
+      <div class="mode-pills" id="modePills">
+        <button class="mode-btn active" data-mode="both">İki Mod Yan Yana</button>
+        <button class="mode-btn" data-mode="flex">Sadece Esnek Mod</button>
+        <button class="mode-btn" data-mode="strict">Sadece Kıyıcı Hoca</button>
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="stat flex-card">
+        <div class="label">1. Esnek / Gelişim Puanı</div>
+        <div class="val" id="statFlex">— / 100</div>
+        <div class="sub">Konuyu anlama ve kavram yakalama</div>
+      </div>
+      <div class="stat strict-card">
+        <div class="label">2. Kıyıcı Hoca (Kötü Senaryo)</div>
+        <div class="val" id="statStrict">— / 100</div>
+        <div class="sub">Tanım + Gerekçe + Örnek + çelişki cezası</div>
+      </div>
+      <div class="stat">
+        <div class="label">Puan Farkı (Kırılan)</div>
+        <div class="val" id="statGap">—</div>
+        <div class="sub">Eksik gerekçe / örnek kaybı</div>
+      </div>
+      <div class="stat">
+        <div class="label">50–60 Baraj Durumu</div>
+        <div class="val" id="statStatus">Bekliyor</div>
+        <div class="sub" id="statStatusSub">Sınavı kontrol edince hesaplanır</div>
+      </div>
+    </div>
+
+    <div id="examBanner"></div>
+    <div id="questionsContainer"></div>
+
+    <div class="actions">
+      <button class="primary" id="gradeBtn">Sınav Bitti, İki Modda Kontrol Et</button>
+      <button class="secondary" id="printBtn">Yazdır / PDF Kaydet</button>
+      <button class="danger" id="resetExamBtn">Bu Sınavı Sıfırla</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ÖMER ANAYURT EŞ ANLAMLI & KAVRAM SÖZLÜĞÜ
+    // =========================================================================
+    const SYNONYM_GROUPS = [
+      { id: "gucler_ayriligi", terms: ["gucler ayriligi", "kuvvetler ayriligi", "separation of powers", "iktidarin parcalanmasi", "erkler ayriligi"] },
+      { id: "asli_kurucu", terms: ["asli kurucu iktidar", "kurucu iktidar", "pouvoir constituant originaire", "ilk kurucu", "yaratici iktidar", "yaratici kurucu"] },
+      { id: "tali_kurucu", terms: ["tali kurucu iktidar", "kurulu iktidar", "turev iktidar", "pouvoir constituant derive", "anayasa ici degisiklik"] },
+      { id: "cogunluk_tiranligi", terms: ["cogunlugun tiranligi", "cogunluk despotizmi", "cogunlukcu baski", "tiranlik", "despotizm"] },
+      { id: "karsi_imza", terms: ["karsi imza", "kontr sinyatur", "contreseing", "birlikte imza", "bakan imzasi"] },
+      { id: "yapici_guvensizlik", terms: ["yapici guvensizlik", "kurucu guvensizlik", "once kur sonra devir", "yeni basbakan secimi", "md 67"] },
+      { id: "plebisit", terms: ["plebisit", "plebisiter kuruculuk", "kurucu plebisit", "guven oylamasi", "bonapartist oylama"] },
+      { id: "referandum", terms: ["referandum", "halkoylamasi", "kurucu referandum", "ihtiyari referandum", "zorunlu referandum"] },
+      { id: "maddi_anayasa", terms: ["maddi anayasa", "genis anlamda anayasa", "iceriksel anayasa", "materyel anayasa"] },
+      { id: "sekli_anayasa", terms: ["sekli anayasa", "dar anlamda anayasa", "formel anayasa", "hiyerarsik ustunluk"] },
+      { id: "yetki_genisligi", terms: ["yetki genisligi", "deconcentration", "vali yetkisi", "tasra temsili"] },
+      { id: "yerinden_yonetim", terms: ["yerinden yonetim", "hizmet devri", "decentralisation", "idari ozerklik", "idari vesayet"] },
+      { id: "erga_omnes", terms: ["erga omnes", "herkesi baglar", "mutlak etki", "genel baglayicilik"] },
+      { id: "inter_partes", terms: ["inter partes", "taraflari baglar", "nispi etki", "dava taraflari"] },
+      { id: "ex_nunc", terms: ["ex nunc", "geriye yurumez", "gelecege yurur", "ileriye etkili"] },
+      { id: "ex_tunc", terms: ["ex tunc", "geriye yurur", "gecmise etkili", "baslangictan itibaren"] },
+      { id: "sorumsuzluk", terms: ["yasama sorumsuzlugu", "kursu dokunulmazligi", "irresponsabilite", "mutlak bagisiklik"] },
+      { id: "dokunulmazlik", terms: ["yasama dokunulmazligi", "inviolabilite", "kovusturma engeli", "nispi bagisiklik"] },
+      { id: "sartli_ret", terms: ["sartli ret", "rezervli ret", "yorumlu ret", "decisions intermediaires"] },
+      { id: "cagri_karari", terms: ["cagri karari", "uyari karari", "appellentscheidungen", "duzenleme daveti"] },
+      { id: "cohabitation", terms: ["cohabitation", "birlikte yasama", "iki renkli yonetim", "karsit cogunluk"] },
+      { id: "dhondt", terms: ["dhondt", "d hondt", "1 2 3 bolme", "buyuk parti lehine"] },
+      { id: "sainte_lague", terms: ["sainte lague", "tek sayilara bolme", "1 3 5 7", "kucuk parti lehine"] },
+      { id: "dogal_hakim", terms: ["dogal hakim", "dogal yargi", "kanuni hakim", "olaganustu mahkeme yasagi"] },
+      { id: "somut_norm", terms: ["somut norm denetimi", "itiraz yolu", "defi yolu", "gorulmekte olan dava"] },
+      { id: "soyut_norm", terms: ["soyut norm denetimi", "iptal davasi", "dava yolu"] },
+      { id: "kanuna_karsi_hile", terms: ["kanuna karsi hile", "dolanma", "iki asamali dolanma", "maddi sinir ihlali"] },
+      { id: "juristokrasi", terms: ["juristokrasi", "yargiclar yonetimi", "yargisal aktivizm"] }
+    ];
+
+    const TERM_TO_CANON = new Map();
+    SYNONYM_GROUPS.forEach(g => g.terms.forEach(t => TERM_TO_CANON.set(normalizeText(t), g.id)));
+
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/ı/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s/]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function expandWithSynonyms(normText) {
+      let expanded = " " + normText + " ";
+      const hits = new Set();
+      SYNONYM_GROUPS.forEach(group => {
+        for (const alias of group.terms) {
+          const nAlias = normalizeText(alias);
+          if (nAlias && expanded.includes(" " + nAlias + " ")) {
+            hits.add(group.id);
+            expanded += " " + group.id + " ";
+            break;
+          }
+        }
+      });
+      return { expanded, hits };
+    }
+
+    function stemTr(token) {
+      if (token.length <= 4) return token;
+      return token.replace(/(lar|ler|nin|dan|den|tan|ten|dir|tir|lik|masi|mesi|si|su|u|i|e|a|de|da|te|ta|in|un|yi|yu)$/g, "");
+    }
+
+    function matchCriterion(answerNorm, expandedText, canonHits, criterion, fuzzyThreshold = 0.72) {
+      if (criterion.canonId && canonHits.has(criterion.canonId)) return true;
+      const ansTokens = answerNorm.split(" ").filter(t => t.length > 2).map(stemTr);
+      const ansTokenSet = new Set(ansTokens);
+
+      return criterion.variants.some(v => {
+        const nv = normalizeText(v);
+        if (!nv) return false;
+        if (expandedText.includes(" " + nv + " ")) return true;
+        const vCanon = TERM_TO_CANON.get(nv);
+        if (vCanon && canonHits.has(vCanon)) return true;
+        const vParts = nv.split(" ").filter(t => t.length > 2).map(stemTr);
+        if (vParts.length === 0) return false;
+        const matched = vParts.filter(p => ansTokenSet.has(p) || answerNorm.includes(p)).length;
+        return matched / vParts.length >= fuzzyThreshold;
+      });
+    }
+
+    function checkContradictions(normText, flags = []) {
+      const warnings = [];
+      flags.forEach(f => {
+        const matchPattern = f.patterns.some(p => normText.includes(normalizeText(p)));
+        const absentGuard = f.requiresAbsent ? !normText.includes(normalizeText(f.requiresAbsent)) : true;
+        if (matchPattern && absentGuard) {
+          warnings.push({ msg: f.message, penalty: f.penalty || 0.2 });
+        }
+      });
+      return warnings;
+    }
+
+    function evaluateQuestionDual(q, userAnswer) {
+      const trimmed = (userAnswer || "").trim();
+      if (!trimmed) {
+        return {
+          flexScore: 0,
+          strictScore: 0,
+          defScore: 0,
+          ratScore: 0,
+          exScore: 0,
+          missingDef: q.rubric.def.map(c => c.label),
+          missingRat: q.rubric.rationale.map(c => c.label),
+          missingEx: q.rubric.example.map(c => c.label),
+          matchedLabels: [],
+          warnings: [{ msg: "Cevap alanı boş bırakıldı.", penalty: 0 }],
+          strictNotes: ["Boş kağıda her iki modda da 0 verilir."],
+          empty: true
+        };
+      }
+
+      const norm = normalizeText(trimmed);
+      const { expanded, hits } = expandWithSynonyms(norm);
+
+      // 1. ESNEK / GELİŞİM MODU
+      const allCriteria = [...q.rubric.def, ...q.rubric.rationale, ...q.rubric.example];
+      let flexMatched = 0;
+      const flexHits = [];
+      allCriteria.forEach(c => {
+        if (matchCriterion(norm, expanded, hits, c, 0.55)) {
+          flexMatched++;
+          flexHits.push(c.label);
+        }
+      });
+      let flexScore = allCriteria.length ? (flexMatched / allCriteria.length) * 100 : 0;
+      if (flexMatched > 0 && flexScore < 100) {
+        flexScore = Math.min(100, flexScore + 10);
+      }
+      flexScore = Math.round(flexScore);
+
+      // 2. KIYICI HOCA MODU (KÖTÜ SENARYO)
+      const scoreBucket = (items, weight) => {
+        if (!items.length) return { score: weight, matched: [], missing: [] };
+        let earned = 0;
+        const matched = [];
+        const missing = [];
+        items.forEach(c => {
+          if (matchCriterion(norm, expanded, hits, c, 0.8)) {
+            earned += c.weight;
+            matched.push(c.label);
+          } else {
+            missing.push(c.label);
+          }
+        });
+        const maxW = items.reduce((s, x) => s + x.weight, 0) || 1;
+        return { score: (earned / maxW) * weight, matched, missing };
+      };
+
+      const w = q.weights || { def: 0.4, rationale: 0.35, example: 0.25 };
+      const d = scoreBucket(q.rubric.def, w.def * 100);
+      const r = scoreBucket(q.rubric.rationale, w.rationale * 100);
+      const e = scoreBucket(q.rubric.example, w.example * 100);
+
+      let strictRaw = d.score + r.score + e.score;
+      const strictNotes = [];
+      if (d.score === 0) {
+        strictRaw -= 10;
+        strictNotes.push("Tanım/çekirdek kural eksik (-10 puan).");
+      }
+      if (r.score === 0) {
+        strictRaw -= 10;
+        strictNotes.push("Hukuki gerekçe yazılmamış (-10 puan).");
+      }
+      const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+      if (wordCount < 10) {
+        strictRaw -= 8;
+        strictNotes.push("Cevap çok kısa, gerekçelendirme yetersiz (-8 puan).");
+      }
+
+      const warnings = checkContradictions(norm, q.contradictions || []);
+      const penaltySum = warnings.reduce((s, x) => s + x.penalty, 0) * 100;
+      const strictScore = Math.max(0, Math.round((strictRaw - penaltySum)));
+
+      return {
+        flexScore,
+        strictScore,
+        defScore: Math.round((d.score / (w.def * 100)) * 100),
+        ratScore: Math.round((r.score / (w.rationale * 100)) * 100),
+        exScore: Math.round((e.score / (w.example * 100)) * 100),
+        missingDef: d.missing,
+        missingRat: r.missing,
+        missingEx: e.missing,
+        matchedLabels: [...new Set([...flexHits, ...d.matched, ...r.matched, ...e.matched])],
+        warnings,
+        strictNotes,
+        empty: false
+      };
+    }
+
+    // =========================================================================
+    // 2. 5 FASİKÜL SINAVI + 6. GENEL SINAV (KARMA VİZE SİMÜLASYONU)
+    // =========================================================================
+    const EXAMS = [
+      {
+        id: "exam1",
+        title: "1. Fasikül Sınavı",
+        blindRefs: false,
+        questions: [
+          {
+            id: "e1q1",
+            ref: "s. 2–4, 1. Fasikül (Anayasacılık & Anayasal Demokrasi)",
+            prompt: "1789 Fransız İnsan ve Yurttaş Hakları Bildirgesi md. 16 ışığında anayasacılığın özünü açıklayınız; saf demokrasi ile anayasal demokrasi arasındaki gerilimi gerekçelendiriniz.",
+            model: "Anayasacılık, siyasal iktidarın sınırlandırılması ve birey haklarının güvence altına alınmasıdır (md. 16: güçler ayrılığı + hak güvencesi). Saf demokrasi çoğunlukçu iradeyi mutlaklaştırarak çoğunluğun tiranlığı riski doğurur; anayasal demokrasi bu gerilimi denge-denetleme ve azınlık haklarıyla aşar (Örn: 1787 ABD / 1982 Anayasası).",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "İktidarın sınırlandırılması / md. 16", variants: ["sinirlandirilmasi", "1789", "bildirge", "haklarin guvencesi"], weight: 1 }],
+              rationale: [
+                { label: "Güçler ayrılığı", canonId: "gucler_ayriligi", variants: ["gucler ayriligi"], weight: 1 },
+                { label: "Çoğunluğun tiranlığı / azınlık koruması", canonId: "cogunluk_tiranligi", variants: ["azinlik", "tiranlik"], weight: 1 }
+              ],
+              example: [{ label: "Anayasal demokrasi / ABD-Türkiye", variants: ["anayasal demokrasi", "abd", "1982", "fransa"], weight: 1 }]
+            },
+            contradictions: [{ patterns: ["sinirsiz iktidar anayasaciliktir"], message: "Anayasacılık iktidarı sınırsızlaştırmaz, sınırlar.", penalty: 0.2 }]
+          },
+          {
+            id: "e1q2",
+            ref: "s. 11–12, 1. Fasikül (Değiştirilemezlik & Kanuna Karşı Hile)",
+            prompt: "Değiştirilemezlik yasağı koyan maddenin önce kaldırılıp ardından korunan maddenin değiştirilmesi geçerli midir? Gerekçelendiriniz.",
+            model: "Geçerli değildir. Tali kurucu iktidar anayasanın maddi sınırlarıyla bağlıdır. Yasak maddesinin kaldırılıp korunan ilkeye dokunulması kanuna karşı hile (iki aşamalı dolanma) oluşturur (Örn: 1982 Anayasası md. 4 / md. 1–3).",
+            weights: { def: 0.35, rationale: 0.45, example: 0.2 },
+            rubric: {
+              def: [{ label: "Geçersizlik / maddi sınır", canonId: "tali_kurucu", variants: ["gecersiz", "maddi sinir", "tali kurucu"], weight: 1 }],
+              rationale: [{ label: "Kanuna karşı hile / dolanma", canonId: "kanuna_karsi_hile", variants: ["hile", "dolanma", "islevsiz"], weight: 1 }],
+              example: [{ label: "md. 4 / md. 1-3 veya Alman md. 79/3", variants: ["md 4", "1982", "79/3", "laiklik"], weight: 1 }]
+            },
+            contradictions: [{ patterns: ["gecerlidir", "sorun yoktur"], requiresAbsent: "gecersiz degil", message: "İki aşamalı dolanma ile değiştirilemezlik yasağı aşılamaz.", penalty: 0.25 }]
+          },
+          {
+            id: "e1q3",
+            ref: "s. 4–6, 1. Fasikül (Başlangıç Kısmı / Dibace)",
+            prompt: "Anayasanın Başlangıç kısmının pozitif değerini (dekoratif, yorumlayıcı, bağlayıcı) açıklayınız; tek başına ölçü norm yapılmasının sakıncası nedir?",
+            model: "Başlangıç metinleri dekoratif, yorumlayıcı veya bağlayıcı olabilir. Soyut ve duygusal ifadelerin tek başına ölçü norm yapılması jüristokrasiye ve yasamaya açık çek verilmesine yol açar (Örn: 1982 md. 176 bağlayıcı başlangıç).",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Başlangıç türleri (dekoratif/yorumlayıcı/bağlayıcı)", variants: ["dekoratif", "yorumlayici", "baglayici", "dibace"], weight: 1 }],
+              rationale: [{ label: "Jüristokrasi / ölçülülük riski", canonId: "juristokrasi", variants: ["juristokrasi", "olcu norm", "takdir marji"], weight: 1 }],
+              example: [{ label: "1982 md. 176 veya ABD/Fransa", variants: ["176", "1982", "abd", "fransa"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e1q4",
+            ref: "s. 7–9, 1. Fasikül (Anayasaların Sınıflandırılması)",
+            prompt: "Maddi ve şekli anlamda anayasa ayrımını yapınız; şekli anayasada yer alıp maddi anlamda anayasa sayılmayan bir örnek veriniz.",
+            model: "Maddi anayasa içeriğe (devlet kuruluşu, haklar), şekli anayasa ise hiyerarşik konum ve ağırlaştırılmış usule bakar. Örn: İsviçre Anayasası'ndaki hayvan kesimi kuralları veya içtüzük/seçim kanunu ayrımı.",
+            weights: { def: 0.4, rationale: 0.3, example: 0.3 },
+            rubric: {
+              def: [
+                { label: "Maddi anayasa", canonId: "maddi_anayasa", variants: ["maddi"], weight: 1 },
+                { label: "Şekli anayasa", canonId: "sekli_anayasa", variants: ["sekli"], weight: 1 }
+              ],
+              rationale: [{ label: "İçerik vs. usul/hiyerarşi", variants: ["icerik", "usul", "hiyerarsi", "kati"], weight: 1 }],
+              example: [{ label: "İsviçre hayvan kesimi / seçim kanunu", variants: ["isvicre", "hayvan", "ictuzuk", "secim kanunu"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e1q5",
+            ref: "s. 8, 1. Fasikül (Loewenstein Sınıflandırması)",
+            prompt: "Karl Loewenstein'ın ontolojik anayasa sınıflandırmasında nominal ve semantik anayasa farkını açıklayınız.",
+            model: "Nominal anayasa hukuken geçerli ama toplumsal/ekonomik koşullardan dolayı fiilen uygulanamayan metindir; semantik anayasa ise otoriter rejimi meşrulaştıran maske niteliğindedir. Örn: normatif (anayasal demokrasi) vs. otoriter rejim metinleri.",
+            weights: { def: 0.45, rationale: 0.35, example: 0.2 },
+            rubric: {
+              def: [{ label: "Nominal ve semantik ayrımı", variants: ["nominal", "semantik", "loewenstein"], weight: 1 }],
+              rationale: [{ label: "Uygulanamama vs. meşrulaştırma", variants: ["uygulanam", "maske", "mesrulastir"], weight: 1 }],
+              example: [{ label: "Normatif anayasa / elbise metaforu", variants: ["normatif", "elbise", "otoriter"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e1q6",
+            ref: "s. 10–11, 1. Fasikül (Asli Kurucu İktidar)",
+            prompt: "Asli kurucu iktidarın hukuki niteliğini ve fiili sınırlarını (iç/dış dinamikler) açıklayınız.",
+            model: "Hukuk boşluğunda ortaya çıkan asli kurucu iktidar pozitif hukukla bağlı değildir; ancak iç (sosyolojik, ekonomik, kültürel) ve dış (jus cogens, uluslararası antlaşmalar) dinamiklerle fiilen sınırlanır. Örn: 1958 Fransa geçişi veya yeni devlet kuruluşu.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Asli kurucu iktidar / hukuk boşluğu", canonId: "asli_kurucu", variants: ["hukuk boslugu", "asli kurucu"], weight: 1 }],
+              rationale: [{ label: "İç ve dış fiili sınırlar", variants: ["ic dinamik", "dis dinamik", "jus cogens", "fiili"], weight: 1 }],
+              example: [{ label: "Devrim / darbe / 1958 Fransa", variants: ["devrim", "darbe", "1958", "fransa"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e1q7",
+            ref: "s. 11, 1. Fasikül (Plebisiter Kuruculuk)",
+            prompt: "Kurucu referandum ile plebisiter kuruculuk arasındaki farkı gerekçelendiriniz.",
+            model: "Kurucu referandumda özgür tartışma ve demokratik kurucu meclis varken, plebisiter kuruculukta baskı ve muhalefet yasağı altında lidere/rejime güven oylaması yapılır. Örn: 1958 Fransa (referandum) vs. 1982 Türkiye / 1852 Napolyon (plebisit).",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Kurucu referandum", canonId: "referandum", variants: ["referandum"], weight: 1 },
+                { label: "Plebisiter kuruculuk", canonId: "plebisit", variants: ["plebisit"], weight: 1 }
+              ],
+              rationale: [{ label: "Özgür tartışma vs. baskı/güven", variants: ["ozgur", "muhalefet", "baski", "guven"], weight: 1 }],
+              example: [{ label: "1958 Fransa / 1982 Türkiye", variants: ["1958", "1982", "napolyon"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e1q8",
+            ref: "s. 8, 1. Fasikül (Anayasa Gelenekleri)",
+            prompt: "Anayasa geleneklerinin (constitutional conventions) oluşum unsurlarını ve praeter constitutionem işlevinin geçerliliğini değerlendiriniz.",
+            model: "Uzun süreli tekrar (objektif) ve bağlayıcılık inancı (sübjektif) ile oluşur. Boşluk doldurma ve yorum geçerlidir; yazılı kuralı ortadan kaldıran praeter constitutionem kural olarak geçersizdir. Örn: Birleşik Krallık anayasal teamülleri.",
+            weights: { def: 0.35, rationale: 0.45, example: 0.2 },
+            rubric: {
+              def: [{ label: "Objektif ve sübjektif unsur", variants: ["tekrar", "opinio juris", "inanc", "gelenek"], weight: 1 }],
+              rationale: [{ label: "Praeter constitutionem geçersizliği", variants: ["praeter constitutionem", "gecersiz", "yazili kural"], weight: 1 }],
+              example: [{ label: "Birleşik Krallık / boşluk doldurma", variants: ["ingiltere", "birlesik krallik", "praeter legem"], weight: 1 }]
+            },
+            contradictions: []
+          }
+        ]
+      },
+      {
+        id: "exam2",
+        title: "2. Fasikül Sınavı",
+        blindRefs: false,
+        questions: [
+          {
+            id: "e2q1",
+            ref: "s. 14, 2. Fasikül (Toplum Sözleşmeleri)",
+            prompt: "Hobbes, Locke ve Rousseau'nun toplum sözleşmesi kuramlarını devredilen haklar ve devlet modeli bakımından karşılaştırınız.",
+            model: "Hobbes mutlakiyetçi devleti (tüm hakların Leviathan'a devri), Locke sınırlı/liberal devleti (direniş hakkı), Rousseau ise genel iradeye dayalı halk egemenliğini savunur. Örn: Locke -> güçler ayrılığı; Rousseau -> doğrudan/yarı-doğrudan demokrasi.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Hobbes / Locke / Rousseau ayrımı", variants: ["hobbes", "locke", "rousseau"], weight: 1 }],
+              rationale: [{ label: "Genel irade / direnme hakkı / mutlakiyet", variants: ["genel irade", "direnm", "leviathan", "sinirli"], weight: 1 }],
+              example: [{ label: "Liberal devlet / halk egemenliği", variants: ["liberal", "halk egemenligi", "gucler ayriligi"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q2",
+            ref: "s. 15, 2. Fasikül (Egemenlik Kuramları)",
+            prompt: "Millet egemenliği ile halk egemenliği kuramlarını egemenliğin sahibi ve vekalet türü yönünden karşılaştırınız.",
+            model: "Millet egemenliğinde (Sieyès) egemenlik bölünemez soyut millete aittir ve temsili vekalet doğar; halk egemenliğinde (Rousseau) somut bireylere aittir ve genel oy/emredici vekalet eğilimi vardır. Örn: Modern parlamentolarda temsili vekalet.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Soyut millet vs. somut halk", variants: ["millet egemenligi", "halk egemenligi", "sieyes", "rousseau"], weight: 1 }],
+              rationale: [{ label: "Temsili vs. emredici vekalet", variants: ["temsili vekalet", "emredici vekalet", "bolunemez"], weight: 1 }],
+              example: [{ label: "Temsili demokrasi / recall", variants: ["temsili demokrasi", "recall", "geri cagirma"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q3",
+            ref: "s. 16, 2. Fasikül (Üniter Devlette İdari Teknikler)",
+            prompt: "Yetki genişliği ile yerinden yönetim arasındaki temel farkları açıklayınız.",
+            model: "Yetki genişliğinde ayrı tüzel kişilik yoktur, merkez hiyerarşisi sürer; yerinden yönetimde ayrı kamu tüzel kişiliği ve bütçe vardır, idari vesayet uygulanır. Örn: Vali (yetki genişliği) vs. belediye/üniversite (yerinden yönetim).",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Yetki genişliği", canonId: "yetki_genisligi", variants: ["yetki genisligi"], weight: 1 },
+                { label: "Yerinden yönetim", canonId: "yerinden_yonetim", variants: ["yerinden yonetim"], weight: 1 }
+              ],
+              rationale: [{ label: "Hiyerarşi vs. tüzel kişilik / vesayet", variants: ["hiyerarsi", "tuzel kisilik", "vesayet", "butce"], weight: 1 }],
+              example: [{ label: "Vali / belediye / üniversite", variants: ["vali", "belediye", "universite"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q4",
+            ref: "s. 17–18, 2. Fasikül (Bölgeli ve Federal Devlet)",
+            prompt: "Bölgeli devleti federal devletten ayıran temel anayasal ölçütleri yazınız.",
+            model: "Bölgeli devlette tek anayasa vardır, bölgelerin kurucu iktidarı ve ikinci meclis temsili bulunmaz; federal devlette federe anayasalar, senato/Bundesrat temsili ve yetki paylaşımı vardır. Örn: İspanya/İtalya vs. ABD/Almanya.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Bölgeli devlet tanımı", variants: ["bolgeli devlet", "kismi siyasal ozerklik"], weight: 1 }],
+              rationale: [{ label: "Kurucu yetki & ikinci meclis farkı", variants: ["anayasa yapma", "senato", "bundesrat", "federe"], weight: 1 }],
+              example: [{ label: "İspanya/İtalya vs. ABD/Almanya", variants: ["ispanya", "italya", "abd", "almanya"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q5",
+            ref: "s. 17, 2. Fasikül (Konfederasyon & AB)",
+            prompt: "Devletler konfederasyonunun federal devletten farkını ve AB'nin hukuki niteliğini açıklayınız.",
+            model: "Konfederasyon antlaşmayla kurulur, ayrılma (secession) hakkı vardır; federal devlet tek anayasal devlettir. AB uluslarüstü (sui generis) niteliktedir. Örn: Tarihsel ABD (1777–1787) / İsviçre.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Antlaşma vs. anayasa / ayrılma hakkı", variants: ["konfederasyon", "ayrilma", "secession", "antlasma"], weight: 1 }],
+              rationale: [{ label: "AB'nin sui generis / uluslarüstü niteliği", variants: ["sui generis", "uluslarustu", "dogrudan uygulanabilir"], weight: 1 }],
+              example: [{ label: "Avrupa Birliği / İsviçre", variants: ["ab", "avrupa birligi", "isvicre"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q6",
+            ref: "s. 18, 2. Fasikül (Totaliter ve Otoriter Rejimler)",
+            prompt: "Juan Linz'in otoriter rejim tanımını totaliter rejimlerden ayıran temel özelliklerle açıklayınız.",
+            model: "Otoriter rejimlerde sınırlı çoğulculuk ve kapsayıcı ideoloji eksikliği vardır; totaliter rejimlerde tek parti, resmi ideoloji ve özel alanın yokluğu görülür. Örn: Piyasa/kurum alanının kısmen korunması.",
+            weights: { def: 0.45, rationale: 0.35, example: 0.2 },
+            rubric: {
+              def: [{ label: "Sınırlı çoğulculuk", variants: ["sinirli cogulculuk", "linz", "otoriter"], weight: 1 }],
+              rationale: [{ label: "İdeoloji ve özel alan farkı", variants: ["ideoloji", "tek parti", "ozel alan", "totaliter"], weight: 1 }],
+              example: [{ label: "Ordu/kilise/sermaye alanı", variants: ["ordu", "piyasa", "kurum"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q7",
+            ref: "s. 16, 2. Fasikül (Devletin Tüzel Kişiliği & Tanınma)",
+            prompt: "Yeni bir devletin tanınmasının hukuki niteliğini ve devletin tüzel kişiliğinin sonuçlarını yazınız.",
+            model: "Tanınma kurucu değil bildirici (deklaratif) niteliktedir. Tüzel kişilik devletin sürekliliğini, malvarlığı/dava ehliyetini ve mali/hukuki sorumluluğunu sağlar. Örn: Hükümet değişse de antlaşmaların sürmesi.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Bildirici (deklaratif) tanınma", variants: ["bildirici", "aciklayici", "deklaratif", "kurucu degil"], weight: 1 }],
+              rationale: [{ label: "Süreklilik ve hak süjesi olma", variants: ["sureklilik", "tuzel kisilik", "sorumluluk"], weight: 1 }],
+              example: [{ label: "Antlaşmaların devamı / malvarlığı", variants: ["malvarligi", "antlasma", "dava"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e2q8",
+            ref: "s. 14, 2. Fasikül (Millet Kavramı)",
+            prompt: "Objektif ve sübjektif millet görüşlerini açıklayınız; çağdaş anayasaların yaklaşımını belirtiniz.",
+            model: "Objektif görüş ırk/dil/soy gibi dışsal bağlara, sübjektif görüş ortak tarih, kültür ve birlikte yaşama iradesine (Renan) dayanır. Çağdaş anayasalar sübjektif/hukuki vatandaşlık bağını esas alır (Örn: 1982 md. 66).",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Objektif görüş", variants: ["objektif", "nesnel", "irk", "soy"], weight: 1 },
+                { label: "Sübjektif görüş", variants: ["subjektif", "oznel", "renan", "irade"], weight: 1 }
+              ],
+              rationale: [{ label: "Dışlayıcılık riski ve hukuki bağ", variants: ["vatandaslik", "dislan", "birlikte yasama"], weight: 1 }],
+              example: [{ label: "1982 Anayasası md. 66", variants: ["66", "1982", "fransa"], weight: 1 }]
+            },
+            contradictions: []
+          }
+        ]
+      },
+      {
+        id: "exam3",
+        title: "2 ve 3. Fasiküller Karışık Sınavı",
+        blindRefs: false,
+        questions: [
+          {
+            id: "e3q1",
+            ref: "s. 20–21, 3. Fasikül (Karşı-İmza Kuralı)",
+            prompt: "Parlamenter sistemde devlet başkanının siyasal sorumsuzluğu ile karşı-imza kuralı arasındaki zorunlu ilişkiyi açıklayınız.",
+            model: "Yetki neredeyse sorumluluk oradadır. Siyasal olarak sorumsuz devlet başkanının işlemleri başbakan ve ilgili bakanın karşı-imzasıyla (kontr-sinyatür) geçerlilik ve sorumluluk kazanır. Örn: Büyükelçi kararnamesi.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Karşı-imza / sorumsuzluk", canonId: "karsi_imza", variants: ["sorumsuz", "karsi imza"], weight: 1 }],
+              rationale: [{ label: "Sorumluluğun hükümete geçişi", variants: ["bakan", "basbakan", "yetki", "sorumluluk"], weight: 1 }],
+              example: [{ label: "Kararname / atama işlemi", variants: ["kararname", "buyukelci", "atama"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e3q2",
+            ref: "s. 21, 3. Fasikül (Yapıcı Güvensizlik)",
+            prompt: "Yapıcı (kurucu) güvensizlik önergesinin işleyişini ve hükümet boşluğunu önleme mekanizmasını açıklayınız.",
+            model: "Meclis mevcut başbakanı ancak aynı anda üye tamsayısının salt çoğunluğuyla yeni başbakan seçerek düşürebilir ('önce kur, sonra devir'). Örn: Alman Temel Yasası md. 67.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Yapıcı güvensizlik / salt çoğunluk", canonId: "yapici_guvensizlik", variants: ["salt cogunluk", "yeni basbakan"], weight: 1 }],
+              rationale: [{ label: "Hükümet boşluğu / yıkıcı koalisyon", variants: ["bosluk", "istikrar", "yikici"], weight: 1 }],
+              example: [{ label: "Almanya md. 67 / İspanya", variants: ["almanya", "67", "ispanya"], weight: 1 }]
+            },
+            contradictions: [{ patterns: ["yeni aday olmadan duser", "salt cogunluk gerekmez"], message: "Yapıcı güvensizlikte yeni başbakan seçilmeden hükümet düşmez.", penalty: 0.25 }]
+          },
+          {
+            id: "e3q3",
+            ref: "s. 21, 3. Fasikül (Gensoru vs. Meclis Soruşturması)",
+            prompt: "Gensoru ile meclis soruşturmasını amaçları ve hukuki sonuçları bakımından karşılaştırınız.",
+            model: "Gensoru siyasal sorumluluğu işletir ve düşürme sonucu doğurur; meclis soruşturması cezai sorumluluğu işletir ve Yüce Divan'a sevk sonucunu doğurur. Örn: Bakanın genel politikası vs. görev suçu.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Siyasal vs. cezai sorumluluk", variants: ["gensoru", "sorusturma", "siyasal", "cezai"], weight: 1 }],
+              rationale: [{ label: "Düşürme vs. Yüce Divan", variants: ["yuce divan", "dusur", "guvensizlik"], weight: 1 }],
+              example: [{ label: "Genel siyaset / görev suçu", variants: ["politika", "gorev sucu", "bakan"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e3q4",
+            ref: "s. 24, 3. Fasikül (Başkanlık Sistemi Fren-Denge)",
+            prompt: "Saf başkanlık sisteminde sert ayrılığa rağmen kilitlenmeyi önleyen fren ve denge araçlarından üçünü açıklayınız.",
+            model: "Geciktirici veto (2/3 aşımı) ve cep vetosu, üst düzey atamalarda Senato onayı, bütçe (keseye hâkimiyet) yetkisi ve impeachment. Örn: 1787 ABD Anayasası.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Veto / Senato onayı / bütçe", variants: ["veto", "senato", "butce", "impeachment"], weight: 1 }],
+              rationale: [{ label: "Kilitlenmenin önlenmesi / karşılıklı denetim", variants: ["kilitle", "denge", "fren", "2/3"], weight: 1 }],
+              example: [{ label: "ABD / cep vetosu", variants: ["abd", "cep vetosu", "kongre"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e3q5",
+            ref: "s. 25, 3. Fasikül (Cohabitation)",
+            prompt: "Yarı-başkanlık sisteminde cohabitation nasıl doğar ve yürütme içi dengeleri nasıl değiştirir?",
+            model: "Halktan seçili cumhurbaşkanı ile meclis çoğunluğunun karşıt partilerden olmasıyla doğar; iç politika inisiyatifi başbakana geçer. Örn: Fransa 1986–1988, 1993–1995, 1997–2002.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Cohabitation tanımı", canonId: "cohabitation", variants: ["karsit", "farkli parti"], weight: 1 }],
+              rationale: [{ label: "İç politikanın başbakana geçişi", variants: ["ic politika", "basbakan", "parlamenter"], weight: 1 }],
+              example: [{ label: "Fransa V. Cumhuriyet", variants: ["fransa", "1986", "1997"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e3q6",
+            ref: "s. 26, 3. Fasikül (Meclis Hükümeti)",
+            prompt: "Meclis hükümeti sisteminin temel özelliklerini ve yürütmenin fesih yetkisinin bulunmamasını açıklayınız.",
+            model: "Güçler birliğine dayanır, meclis üstündür, icra vekilleri meclise bağlıdır ve yürütmenin meclisi fesih yetkisi yoktur. Örn: 1921 Teşkilat-ı Esasiye / 1793 Fransa.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Güçler birliği / meclis üstünlüğü", variants: ["meclis hukumeti", "gucler birligi", "icra vekilleri"], weight: 1 }],
+              rationale: [{ label: "Fesih ve veto yokluğu", variants: ["fesih yok", "feshedemez", "talimat"], weight: 1 }],
+              example: [{ label: "1921 Anayasası / İsviçre farkı", variants: ["1921", "teskilat-i esasiye", "isvicre"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e3q7",
+            ref: "s. 21–22, 3. Fasikül (Giyotin Usulü)",
+            prompt: "Giyotin usulü (md. 49/3) nedir ve hangi amacı taşır?",
+            model: "Başbakanın kanun tasarısını güvenoyuna bağlamasıdır; 24 saat içinde salt çoğunlukla güvensizlik çıkmazsa tasarı oylanmadan kabul edilir. Örn: 1958 Fransız Anayasası.",
+            weights: { def: 0.45, rationale: 0.35, example: 0.2 },
+            rubric: {
+              def: [{ label: "Güvenoyuna bağlama / 24 saat", variants: ["giyotin", "guvenoyu", "24 saat"], weight: 1 }],
+              rationale: [{ label: "Yasama tıkanıklığını aşma", variants: ["tikan", "hizli", "salt cogunluk"], weight: 1 }],
+              example: [{ label: "Fransa md. 49/3", variants: ["fransa", "49/3"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e3q8",
+            ref: "s. 19, 2. Fasikül (Güçler Ayrılığında Anlam Kayması)",
+            prompt: "Parti disiplininin klasik güçler ayrılığı anlayışında yarattığı dönüşümü açıklayınız.",
+            model: "Meclis çoğunluğu ile hükümet aynı partide bütünleşince ayrım yasama-yürütme yerine iktidar bloğu-muhalefet eksenine kayar. Örn: Çoğunlukçu parlamentarizm.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "İktidar bloğu vs. muhalefet", variants: ["iktidar", "muhalefet", "parti disiplini"], weight: 1 }],
+              rationale: [{ label: "Klasik ayrımın dönüşümü", variants: ["butunles", "denetim", "anlam kaymasi"], weight: 1 }],
+              example: [{ label: "Birleşik Krallık / parlamenter", variants: ["ingiltere", "parlamenter"], weight: 1 }]
+            },
+            contradictions: []
+          }
+        ]
+      },
+      {
+        id: "exam4",
+        title: "4. Fasikül Sınavı",
+        blindRefs: false,
+        questions: [
+          {
+            id: "e4q1",
+            ref: "s. 28, 4. Fasikül (Referandum vs. Plebisit)",
+            prompt: "Yarı-doğrudan demokrasi bağlamında referandum ile plebisit arasındaki farkı açıklayınız.",
+            model: "Referandum objektif hukuk metninin özgür tartışmada oylanmasıdır; plebisit ise iktidara/lidere güven oylamasına dönüşür. Örn: İsviçre halk oylamaları vs. otoriter onay oylamaları.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Metin oylaması vs. güven oylaması", canonId: "plebisit", variants: ["metin", "guven"], weight: 1 }],
+              rationale: [{ label: "Özgür tartışma ve çoğulculuk", variants: ["ozgur", "muhalefet", "otoriter"], weight: 1 }],
+              example: [{ label: "İsviçre / halk vetosu", variants: ["isvicre", "veto"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q2",
+            ref: "s. 28, 4. Fasikül (Halk Vetosu vs. Halkın Kanun Girişimi)",
+            prompt: "Halk vetosu ile halkın kanun girişimini işlevleri yönünden karşılaştırınız.",
+            model: "Halk vetosu kabul edilmiş kanunu reddeden olumsuz/düzeltici yetkidir; kanun girişimi yeni düzenleme başlatan olumlu/yapıcı yetkidir. Örn: İsviçre (50.000 / 100.000 imza).",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Olumsuz vs. olumlu yetki", variants: ["halk vetosu", "kanun girisimi", "olumsuz", "olumlu"], weight: 1 }],
+              rationale: [{ label: "Düzeltici vs. yapıcı işlev", variants: ["duzeltici", "yapici", "engelle"], weight: 1 }],
+              example: [{ label: "İsviçre / İtalya", variants: ["isvicre", "italya"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q3",
+            ref: "s. 29, 4. Fasikül (Eşit Oy İlkesi)",
+            prompt: "Eşit oy ilkesinin sayısal ve değer eşitliği boyutlarını açıklayınız; gerrymandering'i değerlendiriniz.",
+            model: "Sayısal eşitlik tek birey-tek oy, değer eşitliği oyların temsil ağırlığının eşitliğidir. Gerrymandering değer eşitliğini bozar. Örn: Çoğul oy/bindirmeli oy yasağı.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Sayısal ve değer eşitliği", variants: ["sayisal", "deger esitligi", "tek oy"], weight: 1 }],
+              rationale: [{ label: "Gerrymandering etkisi", variants: ["gerrymandering", "sinir", "temsil"], weight: 1 }],
+              example: [{ label: "Çoğul oy / bindirmeli oy", variants: ["cogul oy", "bindirmeli"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q4",
+            ref: "s. 30–31, 4. Fasikül (Siyasal Partiler & AİHM)",
+            prompt: "Siyasal partilerin baskı gruplarından farkını ve AİHM'nin kapatma ölçütlerini yazınız.",
+            model: "Partiler iktidarı ele geçirmeyi amaçlar; baskı grupları dışarıdan etkiler. AİHM'ye göre kapatma son çaredir; şiddet/demokrasiyi yıkma ve acil toplumsal ihtiyaç aranır. Örn: Refah Partisi v. Türkiye.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "İktidar amacı vs. dışarıdan etki", variants: ["iktidar", "baski grubu", "program"], weight: 1 }],
+              rationale: [{ label: "Orantılılık / şiddet / acil ihtiyaç", variants: ["siddet", "acik", "orantili", "aihs"], weight: 1 }],
+              example: [{ label: "Refah Partisi / Herri Batasuna", variants: ["refah", "batasuna", "hazine"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q5",
+            ref: "s. 32–33, 4. Fasikül (D'Hondt & Sainte-Laguë)",
+            prompt: "D'Hondt ve Sainte-Laguë sistemlerinin bölen dizilerini ve temsil adaleti etkisini karşılaştırınız.",
+            model: "D'Hondt 1,2,3... ile böler ve büyük partilere avantaj sağlar; Sainte-Laguë 1,3,5... tek sayılara bölerek küçük/orta partilere daha adil temsil sunar. Örn: Türkiye (D'Hondt) vs. İskandinav ülkeleri.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "D'Hondt (1,2,3...)", canonId: "dhondt", variants: ["1 2 3", "dhondt"], weight: 1 },
+                { label: "Sainte-Laguë (1,3,5...)", canonId: "sainte_lague", variants: ["1 3 5", "sainte"], weight: 1 }
+              ],
+              rationale: [{ label: "Büyük vs. küçük parti etkisi", variants: ["buyuk parti", "kucuk parti", "adalet"], weight: 1 }],
+              example: [{ label: "Türkiye / İsveç-Norveç", variants: ["turkiye", "isvec", "norvec"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q6",
+            ref: "s. 32, 4. Fasikül (Duverger Kanunları)",
+            prompt: "Duverger kanunlarına göre tek turlu basit çoğunluk ile nispi temsilin parti sistemlerine etkisini açıklayınız.",
+            model: "Tek turlu basit çoğunluk iki partili sisteme (taktiksel oy), nispi temsil çok partili sisteme yönelir. Örn: Küp kanunu.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "İki partili vs. çok partili", variants: ["iki partili", "cok partili", "duverger"], weight: 1 }],
+              rationale: [{ label: "Taktiksel oy / temsil adaleti", variants: ["taktik", "bosa git", "istikrar"], weight: 1 }],
+              example: [{ label: "Küp kanunu / ABD-İngiltere", variants: ["kup", "abd", "ingiltere"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q7",
+            ref: "s. 33, 4. Fasikül (Seçim Barajları)",
+            prompt: "Ülke barajı ile seçim çevresi barajını ayırınız; Yumak ve Sadak v. Türkiye yaklaşımını belirtiniz.",
+            model: "Ülke barajı ulusal oya, çevre barajı bölgeye uygulanır. AİHM barajda takdir yetkisi tanır ancak %10 gibi yüksek barajları çoğulculuk açısından riskli görür.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Ülke vs. çevre barajı", variants: ["ulke baraji", "cevre baraji", "baraj"], weight: 1 }],
+              rationale: [{ label: "İstikrar vs. çoğulculuk dengesi", variants: ["istikrar", "cogulculuk", "takdir"], weight: 1 }],
+              example: [{ label: "Yumak ve Sadak / %7-%10", variants: ["yumak", "sadak", "10", "7"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e4q8",
+            ref: "s. 28–29, 4. Fasikül (Genel Oy İstisnaları)",
+            prompt: "Genel oy ilkesine getirilebilecek nesnel sınırlamaları ve Hirst v. Birleşik Krallık yaklaşımını yazınız.",
+            model: "Yaş, vatandaşlık, kısıtlılık ve kasıtlı ağır suç mahkûmiyeti nesnel sınırlamalardır; otomatik genel mahkûm yasağı AİHM'ce sorunlu görülür.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Yaş/vatandaşlık/kısıtlılık", variants: ["yas", "vatandaslik", "kisitli", "genel oy"], weight: 1 }],
+              rationale: [{ label: "Otomatik yasağın ölçüsüzlüğü", variants: ["otomatik", "olculu", "mahkum"], weight: 1 }],
+              example: [{ label: "Hirst v. Birleşik Krallık", variants: ["hirst", "ingiltere", "aihm"], weight: 1 }]
+            },
+            contradictions: []
+          }
+        ]
+      },
+      {
+        id: "exam5",
+        title: "5. Fasikül Sınavı",
+        blindRefs: false,
+        questions: [
+          {
+            id: "e5q1",
+            ref: "s. 36, 5. Fasikül (Yasama Bağışıklıkları)",
+            prompt: "Yasama sorumsuzluğu ile yasama dokunulmazlığını nitelik, süre ve sonuç yönünden karşılaştırınız.",
+            model: "Sorumsuzluk mutlak ve süreklidir (cezai+hukuki sorumluluk yok); dokunulmazlık nispi ve geçicidir (üyelik süresince kovuşturma engeli). Örn: Meclis dışı tekrar / suçüstü hali.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Sorumsuzluk", canonId: "sorumsuzluk", variants: ["sorumsuzluk", "mutlak", "surekli"], weight: 1 },
+                { label: "Dokunulmazlık", canonId: "dokunulmazlik", variants: ["dokunulmazlik", "nispi", "gecici"], weight: 1 }
+              ],
+              rationale: [{ label: "Tazminat/ceza vs. kovuşturma engeli", variants: ["tazminat", "kovusturma", "kaldiril"], weight: 1 }],
+              example: [{ label: "Kürsü konuşması / suçüstü", variants: ["kursu", "sucustu", "sosyal medya"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e5q2",
+            ref: "s. 36, 5. Fasikül (Temsili Vekalet)",
+            prompt: "Temsili vekalet ile emredici vekaleti karşılaştırınız; modern anayasalardaki sonucu nedir?",
+            model: "Temsili vekalette milletvekili tüm milleti temsil eder, talimatla bağlı değildir ve azledilemez; emredici vekalette talimat ve recall vardır. Modern anayasalar emredici vekaleti yasaklar.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Temsili vs. emredici vekalet", variants: ["temsili vekalet", "emredici vekalet"], weight: 1 }],
+              rationale: [{ label: "Talimat ve azil yasağı", variants: ["talimat", "azil", "bagimsiz"], weight: 1 }],
+              example: [{ label: "Milli temsil / recall", variants: ["millet", "recall", "geri cagirma"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e5q3",
+            ref: "s. 37, 5. Fasikül (Doğal Hâkim İlkesi)",
+            prompt: "Doğal yargı (doğal hâkim) ilkesini ve yargı bağımsızlığının güvencelerini açıklayınız.",
+            model: "Uyuşmazlık anında kanunla kurulmuş mahkeme önünde yargılanmadır; olağanüstü mahkemeleri yasaklar. Azil yasağı, coğrafi teminat ve ödenek güvencesiyle desteklenir.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [{ label: "Doğal hâkim ilkesi", canonId: "dogal_hakim", variants: ["dogal hakim", "dogal yargi"], weight: 1 }],
+              rationale: [{ label: "Hâkimlik teminatı / müdahale yasağı", variants: ["azil", "teminat", "guvence", "tarafsiz"], weight: 1 }],
+              example: [{ label: "Sonradan mahkeme kurma yasağı", variants: ["olaganustu", "sonradan", "hsk"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e5q4",
+            ref: "s. 38–39, 5. Fasikül (Amerikan vs. Avrupa Modeli)",
+            prompt: "Amerikan ve Avrupa anayasa yargısı modellerini organ, başvuru yolu ve karar etkisi yönünden karşılaştırınız.",
+            model: "Amerikan modeli dağınık denetimdir, iptal etmez, inter partes etkilidir; Avrupa modeli merkezi AYM'dir, iptal eder, erga omnes ve ex nunc etkilidir. Örn: Marbury v. Madison vs. Kelsen.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Inter partes etki", canonId: "inter_partes", variants: ["amerikan", "daginik", "yaygin"], weight: 1 },
+                { label: "Erga omnes etki", canonId: "erga_omnes", variants: ["avrupa", "merkezi", "iptal"], weight: 1 }
+              ],
+              rationale: [{ label: "Ex nunc / geriye yürümezlik", canonId: "ex_nunc", variants: ["gelecege", "geriye yurumez", "kelsen"], weight: 1 }],
+              example: [{ label: "Marbury v. Madison", variants: ["marbury", "1803", "madison"], weight: 1 }]
+            },
+            contradictions: [{ patterns: ["avrupa modelinde iptal karari geriye yurur"], requiresAbsent: "kural olarak", message: "Avrupa modelinde iptal kararları kural olarak geriye yürümez (ex nunc).", penalty: 0.2 }]
+          },
+          {
+            id: "e5q5",
+            ref: "s. 39–40, 5. Fasikül (Soyut vs. Somut Norm Denetimi)",
+            prompt: "İptal davası (soyut norm denetimi) ile itiraz yolu (somut norm denetimi) arasındaki farkları yazınız.",
+            model: "Soyut denetim dava olmaksızın siyasal organlarca ve sürede açılır; somut denetim görülmekte olan davada, süre sınırı olmaksızın mahkemece işletilir.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [
+                { label: "Soyut norm denetimi", canonId: "soyut_norm", variants: ["soyut", "iptal davasi"], weight: 1 },
+                { label: "Somut norm denetimi", canonId: "somut_norm", variants: ["somut", "itiraz", "defi"], weight: 1 }
+              ],
+              rationale: [{ label: "Süre ve dava şartı farkı", variants: ["sure", "mahkeme", "ciddi", "hak dusurucu"], weight: 1 }],
+              example: [{ label: "Asliye hukuk / idare mahkemesi", variants: ["asliye", "idare mahkemesi", "geri birak"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e5q6",
+            ref: "s. 41–42, 5. Fasikül (Şartlı Ret vs. Çağrı Kararı)",
+            prompt: "Şartlı (rezervli) ret kararı ile çağrı kararını hukuk boşluğunu önleme işlevi bakımından karşılaştırınız.",
+            model: "Şartlı ret normu iptal etmeden bağlayıcı yorum çerçevesi çizer; çağrı kararı ise hemen iptal etmeyip yasamayı belirli sürede düzenlemeye davet eder.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [
+                { label: "Şartlı ret", canonId: "sartli_ret", variants: ["sartli", "rezervli", "yorumlu"], weight: 1 },
+                { label: "Çağrı kararı", canonId: "cagri_karari", variants: ["cagri", "uyari"], weight: 1 }
+              ],
+              rationale: [{ label: "Hukuk boşluğu ve yasama süresi", variants: ["bosluk", "yorum", "sure", "davet"], weight: 1 }],
+              example: [{ label: "Fransız Konseyi / Alman AYM", variants: ["fransiz", "alman", "konsey"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e5q7",
+            ref: "s. 39, 5. Fasikül (Önleyici vs. Düzeltici Denetim)",
+            prompt: "Önleyici (a priori) ve düzeltici (a posteriori) denetimin avantaj ve sakıncalarını değerlendiriniz.",
+            model: "Önleyici denetim yürürlük öncesi hukuk güvenliği sağlar ama somut etki görülmez; düzeltici denetim uygulamayı görür ama tasfiye sorunları doğurabilir. Örn: Uluslararası antlaşmalar.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "A priori vs. a posteriori", variants: ["onleyici", "duzeltici", "priori", "posteriori"], weight: 1 }],
+              rationale: [{ label: "Hukuk güvenliği vs. tasfiye", variants: ["guvenlik", "tasfiye", "siyaset"], weight: 1 }],
+              example: [{ label: "Fransa Konseyi / antlaşmalar", variants: ["fransa", "antlasma"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e5q8",
+            ref: "s. 41, 5. Fasikül (Yokluk & Yürürlüğün Ertelenmesi)",
+            prompt: "Yokluk kararı ile iptal kararı arasındaki farkı ve yürürlüğün ertelenmesinin amacını açıklayınız.",
+            model: "Yokluk yetki gasbı/ağır eksiklikle işlemin hiç doğmadığını tespit eder; iptal yürürlükteki normu kaldırır. Erteleme hukuk boşluğunu önler. Örn: Bakanlar kurulunun kanun çıkarması.",
+            weights: { def: 0.4, rationale: 0.4, example: 0.2 },
+            rubric: {
+              def: [{ label: "Yokluk vs. iptal", variants: ["yokluk", "iptal", "yetki gasbi"], weight: 1 }],
+              rationale: [{ label: "Erteleme ve boşluk önleme", variants: ["ertele", "bosluk", "gecis"], weight: 1 }],
+              example: [{ label: "1 yıl erteleme / kanun gasbı", variants: ["1 yil", "kanun", "yok hukum"], weight: 1 }]
+            },
+            contradictions: []
+          }
+        ]
+      },
+      {
+        id: "exam6",
+        title: "6. Genel Sınav (Karma Vize)",
+        blindRefs: true,
+        banner: "Gerçek Vize Modu: Bu sınav 1–5. fasiküllerin tamamından seçilmiş 10 sentez/karma sorudan oluşur. Konu başlığı ve sayfa referansları siz 'Kontrol Et' butonuna basana kadar gizlidir.",
+        questions: [
+          {
+            id: "e6q1",
+            ref: "Karma Kaynak: 1. Fasikül (s. 10–12) & 5. Fasikül (s. 38–39)",
+            prompt: "Tali kurucu iktidarın anayasanın değiştirilemez maddelerini iki aşamalı olarak aşmaya çalışması halinde anayasa yargısının bunu denetlemesi mümkün müdür? 'Kanuna karşı hile' ve 'jüristokrasi' riskini birlikte tartışınız.",
+            model: "Tali kurucu iktidar maddi sınırlarla bağlı olduğundan iki aşamalı dolanma kanuna karşı hile sayılır. Anayasa yargısı bu sınırı koruyabilir; ancak sınırın aşırı geniş yorumu jüristokrasi (yargıçlar yönetimi) riski doğurur. Örn: 1982 md. 4 / Alman md. 79/3.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Tali kurucu iktidar / maddi sınır", canonId: "tali_kurucu", variants: ["tali kurucu", "maddi sinir"], weight: 1 }],
+              rationale: [
+                { label: "Kanuna karşı hile", canonId: "kanuna_karsi_hile", variants: ["hile", "dolanma"], weight: 1 },
+                { label: "Jüristokrasi riski", canonId: "juristokrasi", variants: ["juristokrasi", "yargic"], weight: 1 }
+              ],
+              example: [{ label: "1982 md. 4 / Alman md. 79/3", variants: ["md 4", "1982", "79/3"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q2",
+            ref: "Karma Kaynak: 1. Fasikül (s. 11) & 4. Fasikül (s. 28)",
+            prompt: "Kurucu referandum, olağan referandum ve plebisit kavramlarını 'özgür tartışma ortamı' ve 'oyun konusu (metin vs. lider)' ölçütleriyle karşılaştırınız.",
+            model: "Referandumlarda (kurucu veya olağan) özgür tartışma ortamında objektif bir anayasa/kanun metni oylanır; plebisitte ise muhalefetin bastırıldığı ortamda lidere/rejime güven oylaması yapılır. Örn: 1958 Fransa / İsviçre vs. 1852 Napolyon / 1982 Türkiye.",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Referandum", canonId: "referandum", variants: ["referandum", "metin"], weight: 1 },
+                { label: "Plebisit", canonId: "plebisit", variants: ["plebisit", "guven"], weight: 1 }
+              ],
+              rationale: [{ label: "Özgür tartışma ve çoğulculuk", variants: ["ozgur", "baski", "muhalefet"], weight: 1 }],
+              example: [{ label: "1958 Fransa / 1982 Türkiye / İsviçre", variants: ["1958", "1982", "isvicre", "napolyon"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q3",
+            ref: "Karma Kaynak: 2. Fasikül (s. 15) & 5. Fasikül (s. 36)",
+            prompt: "Millet egemenliği ile halk egemenliği kuramlarının günümüz parlamentolarındaki 'temsili vekalet – emredici vekalet' ayrımına ve geri çağırma (recall) yasağına etkisini açıklayınız.",
+            model: "Millet egemenliği (Sieyès) egemenliği soyut millete bağlayarak temsili vekaleti doğurur; milletvekili tüm milleti temsil eder ve azledilemez. Halk egemenliği (Rousseau) emredici vekalet ve recall eğilimi doğursa da modern anayasalar temsili vekaleti esas alır.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Millet vs. halk egemenliği", variants: ["millet egemenligi", "halk egemenligi", "sieyes", "rousseau"], weight: 1 }],
+              rationale: [{ label: "Temsili vs. emredici vekalet", variants: ["temsili vekalet", "emredici vekalet", "talimat"], weight: 1 }],
+              example: [{ label: "Recall / geri çağırma yasağı", variants: ["recall", "geri cagirma", "azil"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q4",
+            ref: "Karma Kaynak: 2. Fasikül (s. 16–18)",
+            prompt: "Üniter devletteki yetki genişliği, yerinden yönetim ve bölgeli devlet modellerini 'tüzel kişilik', 'vesayet/hiyerarşi' ve 'ikinci meclis temsili' ölçütleriyle karşılaştırınız.",
+            model: "Yetki genişliğinde tüzel kişilik yoktur, merkez hiyerarşisi sürer (vali). Yerinden yönetimde ayrı kamu tüzel kişiliği ve idari vesayet vardır (belediye/üniversite). Bölgeli devlette siyasal özerklik vardır ancak federal devletteki gibi kurucu yetki ve ikinci meclis temsili yoktur (İspanya/İtalya).",
+            weights: { def: 0.4, rationale: 0.35, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Yetki genişliği", canonId: "yetki_genisligi", variants: ["yetki genisligi"], weight: 1 },
+                { label: "Yerinden yönetim", canonId: "yerinden_yonetim", variants: ["yerinden yonetim"], weight: 1 }
+              ],
+              rationale: [{ label: "Tüzel kişilik / vesayet / ikinci meclis", variants: ["tuzel kisilik", "vesayet", "hiyerarsi", "ikinci meclis"], weight: 1 }],
+              example: [{ label: "Vali / belediye / İspanya-İtalya", variants: ["vali", "belediye", "ispanya", "italya"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q5",
+            ref: "Karma Kaynak: 3. Fasikül (s. 20–21 & 25)",
+            prompt: "Parlamenter sistemde karşı-imza kuralı ve yapıcı güvensizlik önergesi ile yarı-başkanlık sistemindeki cohabitation olgusunun yürütme istikrarı açısından farkını açıklayınız.",
+            model: "Karşı-imza sorumsuz devlet başkanının işlemlerinde sorumluluğu hükümete aktarır; yapıcı güvensizlik yeni başbakan seçilmeden düşürmeyi engelleyerek hükümet boşluğunu önler (Almanya md. 67). Cohabitation ise karşıt çoğunluklarda yürütme içi ikili güç dengesini doğurarak iç politikayı başbakana kaydırır (Fransa).",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Karşı-imza", canonId: "karsi_imza", variants: ["karsi imza"], weight: 1 },
+                { label: "Yapıcı güvensizlik", canonId: "yapici_guvensizlik", variants: ["yapici guvensizlik"], weight: 1 },
+                { label: "Cohabitation", canonId: "cohabitation", variants: ["cohabitation", "birlikte yasama"], weight: 1 }
+              ],
+              rationale: [{ label: "Sorumluluk aktarımı & istikrar", variants: ["bosluk", "istikrar", "basbakan", "sorumluluk"], weight: 1 }],
+              example: [{ label: "Almanya md. 67 / Fransa V. Cumhuriyet", variants: ["almanya", "67", "fransa"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q6",
+            ref: "Karma Kaynak: 3. Fasikül (s. 21 & 24)",
+            prompt: "Saf başkanlık sistemindeki 'impeachment / veto' mekanizmaları ile parlamenter sistemdeki 'gensoru / meclis soruşturması' araçlarını siyasal ve cezai sorumluluk ayrımıyla karşılaştırınız.",
+            model: "Parlamenter sistemde gensoru siyasal sorumluluğu (düşürme), meclis soruşturması cezai sorumluluğu (Yüce Divan) işletir. Başkanlık sisteminde yasama başkanı siyasal olarak düşüremez; fren-denge veto ve bütçeyle yapılır, impeachment ise yalnızca ağır suçlarda cezai/istisnai bir yoldur (ABD).",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Gensoru vs. meclis soruşturması", variants: ["gensoru", "sorusturma", "impeachment"], weight: 1 }],
+              rationale: [{ label: "Siyasal vs. cezai sorumluluk", variants: ["siyasal", "cezai", "yuce divan", "veto"], weight: 1 }],
+              example: [{ label: "ABD 1787 / 2/3 veto aşımı", variants: ["abd", "senato", "2/3"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q7",
+            ref: "Karma Kaynak: 4. Fasikül (s. 29 & 32–33)",
+            prompt: "Eşit oy ilkesinin değer eşitliği boyutu ışığında D'Hondt, Sainte-Laguë ve seçim barajlarının temsilde adalet – yönetimde istikrar dengesine etkisini değerlendiriniz.",
+            model: "Değer eşitliği oyların temsil ağırlığının eşitliğidir. D'Hondt (1,2,3...) büyük partilere, Sainte-Laguë (1,3,5...) küçük/orta partilere avantaj sağlar. Yüksek barajlar istikrarı güçlendirirken değer eşitliğini ve çoğulculuğu zedeleyebilir (Örn: Yumak ve Sadak v. Türkiye).",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "D'Hondt", canonId: "dhondt", variants: ["dhondt", "1 2 3"], weight: 1 },
+                { label: "Sainte-Laguë", canonId: "sainte_lague", variants: ["sainte", "1 3 5"], weight: 1 }
+              ],
+              rationale: [{ label: "Değer eşitliği & adalet/istikrar", variants: ["deger esitligi", "adalet", "istikrar", "baraj"], weight: 1 }],
+              example: [{ label: "Yumak ve Sadak / %7-%10", variants: ["yumak", "sadak", "turkiye"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q8",
+            ref: "Karma Kaynak: 4. Fasikül (s. 30–31) & 1. Fasikül (s. 3)",
+            prompt: "Anayasal demokrasi ilkesi çerçevesinde siyasal partilerin kapatılması neden 'son çare' sayılır? AİHM'nin ölçütlerini bir içtihat örneğiyle açıklayınız.",
+            model: "Çoğulcu demokrasi azınlık ve muhalefet partilerini korur. Partiler iktidar alternatifi olduğundan kapatma son çaredir; AİHM şiddet/demokrasiyi yıkma, acil toplumsal ihtiyaç ve orantılılık arar (Örn: Refah Partisi v. Türkiye / Herri Batasuna).",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [{ label: "Siyasal parti / çoğulculuk", variants: ["parti", "cogulculuk", "son care"], weight: 1 }],
+              rationale: [{ label: "Şiddet / acil ihtiyaç / orantılılık", variants: ["siddet", "orantili", "acil", "aihm"], weight: 1 }],
+              example: [{ label: "Refah Partisi / Herri Batasuna", variants: ["refah", "batasuna"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q9",
+            ref: "Karma Kaynak: 5. Fasikül (s. 36–37)",
+            prompt: "Yasama sorumsuzluğu ile yasama dokunulmazlığını karşılaştırdıktan sonra, dokunulmazlığı kaldırılan bir milletvekilinin yargılanmasında 'doğal hâkim ilkesi'nin işlevini açıklayınız.",
+            model: "Sorumsuzluk mutlak ve süreklidir; dokunulmazlık nispi ve geçicidir. Dokunulmazlık kaldırılsa dahi milletvekili uyuşmazlık anında kanunla kurulmuş mahkemede yargılanmalı, olağanüstü mahkeme kurulamamalıdır (doğal hâkim ilkesi).",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Sorumsuzluk", canonId: "sorumsuzluk", variants: ["sorumsuzluk"], weight: 1 },
+                { label: "Dokunulmazlık", canonId: "dokunulmazlik", variants: ["dokunulmazlik"], weight: 1 }
+              ],
+              rationale: [{ label: "Doğal hâkim / olağanüstü mahkeme yasağı", canonId: "dogal_hakim", variants: ["dogal hakim", "olaganustu", "kanuni hakim"], weight: 1 }],
+              example: [{ label: "Kürsü / suçüstü / teminat", variants: ["kursu", "sucustu", "teminat"], weight: 1 }]
+            },
+            contradictions: []
+          },
+          {
+            id: "e6q10",
+            ref: "Karma Kaynak: 5. Fasikül (s. 38–42)",
+            prompt: "Amerikan ve Avrupa anayasa yargısı modellerinde kararların 'etki alanı' (inter partes / erga omnes) ve 'zaman bakımından etkisi' (ex nunc) farkını yazınız; Avrupa modelinde hukuk boşluğunu önleyen iki ara karar türünü açıklayınız.",
+            model: "Amerikan modeli dağınıktır, iptal etmez, inter partes etkilidir; Avrupa modeli merkezidir, iptal eder, erga omnes ve kural olarak ex nunc (geriye yürümez) etkilidir. Hukuk boşluğunu önlemek için şartlı (rezervli) ret ve çağrı kararları kullanılır.",
+            weights: { def: 0.35, rationale: 0.4, example: 0.25 },
+            rubric: {
+              def: [
+                { label: "Inter partes / erga omnes", canonId: "erga_omnes", variants: ["inter partes", "erga omnes", "amerikan", "avrupa"], weight: 1 },
+                { label: "Ex nunc", canonId: "ex_nunc", variants: ["ex nunc", "geriye yurumez"], weight: 1 }
+              ],
+              rationale: [
+                { label: "Şartlı ret", canonId: "sartli_ret", variants: ["sartli", "rezervli", "yorumlu"], weight: 1 },
+                { label: "Çağrı kararı", canonId: "cagri_karari", variants: ["cagri", "uyari"], weight: 1 }
+              ],
+              example: [{ label: "Marbury v. Madison / Kelsen", variants: ["marbury", "kelsen", "fransiz", "alman"], weight: 1 }]
+            },
+            contradictions: []
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. ARAYÜZ & DURUM YÖNETİMİ
+    // =========================================================================
+    const STORAGE_KEY = "anayasa_6li_vize_final_v1";
+    let state = loadState();
+    let activeExamIndex = state.activeExamIndex || 0;
+    let viewMode = state.viewMode || "both";
+    let lastResults = {};
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { activeExamIndex: 0, viewMode: "both", answers: {} };
+      } catch {
+        return { activeExamIndex: 0, viewMode: "both", answers: {} };
+      }
+    }
+    function saveState() {
+      state.activeExamIndex = activeExamIndex;
+      state.viewMode = viewMode;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("examTabs");
+      tabsEl.innerHTML = "";
+      EXAMS.forEach((ex, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (ex.id === "exam6" ? " general-tab" : "") + (idx === activeExamIndex ? " active" : "");
+        btn.textContent = ex.title;
+        btn.onclick = () => {
+          activeExamIndex = idx;
+          saveState();
+          renderTabs();
+          renderExam();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function bindModeButtons() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === viewMode);
+        btn.onclick = () => {
+          viewMode = btn.dataset.mode;
+          saveState();
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === viewMode));
+          renderExam();
+        };
+      });
+    }
+
+    function renderExam() {
+      const exam = EXAMS[activeExamIndex];
+      const bannerEl = document.getElementById("examBanner");
+      bannerEl.innerHTML = exam.banner ? `<div class="exam-banner">${exam.banner}</div>` : "";
+
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
+
+      exam.questions.forEach((q, i) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const savedAnswer = state.answers[q.id] || "";
+        const res = lastResults[q.id];
+
+        const showRefTop = !exam.blindRefs || Boolean(res);
+        const topRefText = showRefTop ? q.ref : "Konu / Kaynak: Kontrol edince açılır";
+
+        let feedbackHtml = "";
+        if (res) {
+          const allMissing = [
+            ...res.missingDef.map(m => `[Tanım] ${m}`),
+            ...res.missingRat.map(m => `[Gerekçe] ${m}`),
+            ...res.missingEx.map(m => `[Örnek] ${m}`)
+          ];
+          const gap = res.flexScore - res.strictScore;
+
+          const flexBox = `
+            <div class="score-box flex">
+              <div class="title">1. Esnek / Gelişim Modu</div>
+              <div class="num" style="color:var(--ok);">${res.flexScore} / 100</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Eş anlamlı ve kavram yakalama odaklı</div>
+            </div>`;
+          const strictBox = `
+            <div class="score-box strict">
+              <div class="title">2. Kıyıcı Hoca (Kötü Senaryo)</div>
+              <div class="num" style="color:var(--warn);">${res.strictScore} / 100</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Tanım + Gerekçe + Örnek + ceza</div>
+            </div>`;
+
+          feedbackHtml = `
+            <div class="feedback">
+              <div class="dual-scores">
+                ${viewMode !== "strict" ? flexBox : ""}
+                ${viewMode !== "flex" ? strictBox : ""}
+              </div>
+              ${viewMode === "both" && gap > 0 ? `<div class="diff-note">⚡ İki mod arası fark: <strong>-${gap} puan</strong> (Esnek modda yakaladığın kavramı kıyıcı hoca eksik gerekçe/örnek nedeniyle kırdı).</div>` : ""}
+              ${viewMode !== "flex" ? `
+                <div class="rubric-grid">
+                  <div class="rubric-box"><strong>Tanım</strong><br/>${res.defScore}%</div>
+                  <div class="rubric-box"><strong>Hukuki Gerekçe</strong><br/>${res.ratScore}%</div>
+                  <div class="rubric-box"><strong>Örnek / Uygulama</strong><br/>${res.exScore}%</div>
+                </div>
+              ` : ""}
+              ${(res.warnings.length || res.strictNotes.length) && viewMode !== "flex" ? `
+                <div class="chips" style="margin-bottom:8px;">
+                  ${res.warnings.map(w => `<span class="chip warn">⚠ ${w.msg}</span>`).join("")}
+                  ${res.strictNotes.map(n => `<span class="chip warn">${n}</span>`).join("")}
+                </div>` : ""}
+              <div>
+                <strong style="font-size:0.86rem;">Eksik / Güçlendirilmesi Gereken Noktalar:</strong>
+                <div class="chips">
+                  ${allMissing.length
+                    ? allMissing.map(m => `<span class="chip miss">${m}</span>`).join("")
+                    : `<span class="chip ok">Temel kavramlar, gerekçe ve örnek tam</span>`}
+                </div>
+              </div>
+              <div class="model-box">
+                <strong>Model Cevap (Anayurt Terminolojisi):</strong> ${q.model}
+                <div class="ref-line">Kaynak: ${q.ref}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="q-head">
+            <span class="q-badge ${exam.blindRefs ? "blind" : ""}">Soru ${i + 1} / ${exam.questions.length}</span>
+            <span style="color:var(--muted);font-size:0.82rem;">${topRefText}</span>
+          </div>
+          <p class="q-text">${q.prompt}</p>
+          <textarea data-qid="${q.id}" placeholder="Tanım, hukuki gerekçe ve somut örnek yazınız...">${savedAnswer}</textarea>
+          ${feedbackHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("textarea").forEach(ta => {
+        ta.addEventListener("input", e => {
+          state.answers[e.target.dataset.qid] = e.target.value;
+          saveState();
+        });
+      });
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const exam = EXAMS[activeExamIndex];
+      const results = exam.questions.map(q => lastResults[q.id]).filter(Boolean);
+      if (!results.length) {
+        document.getElementById("statFlex").textContent = "— / 100";
+        document.getElementById("statStrict").textContent = "— / 100";
+        document.getElementById("statGap").textContent = "—";
+        document.getElementById("statStatus").textContent = "Bekliyor";
+        document.getElementById("statStatus").style.color = "var(--text)";
+        document.getElementById("statStatusSub").textContent = "Sınavı kontrol edince hesaplanır";
+        return;
+      }
+      const avg = arr => Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+      const flexAvg = avg(results.map(r => r.flexScore));
+      const strictAvg = avg(results.map(r => r.strictScore));
+      const gap = flexAvg - strictAvg;
+
+      document.getElementById("statFlex").textContent = `${flexAvg} / 100`;
+      document.getElementById("statStrict").textContent = `${strictAvg} / 100`;
+      document.getElementById("statGap").textContent = gap > 0 ? `-${gap} puan` : "0 puan";
+
+      const statusEl = document.getElementById("statStatus");
+      const subEl = document.getElementById("statStatusSub");
+      if (strictAvg >= 60) {
+        statusEl.textContent = "Güvenli Bölge";
+        statusEl.style.color = "var(--ok)";
+        subEl.textContent = "Kıyıcı hocada bile 60+ bandındasın";
+      } else if (strictAvg >= 50) {
+        statusEl.textContent = "Baraj Üstü";
+        statusEl.style.color = "var(--ok)";
+        subEl.textContent = "50–60 geçiş bandını tutturdun";
+      } else if (flexAvg >= 55) {
+        statusEl.textContent = "Sınırda";
+        statusEl.style.color = "var(--warn)";
+        subEl.textContent = "Konuyu biliyorsun, gerekçe/örnek ekle";
+      } else {
+        statusEl.textContent = "Riskli";
+        statusEl.style.color = "var(--bad)";
+        subEl.textContent = "Eksik başlıkları PDF'ten hızlıca tekrar et";
+      }
+    }
+
+    document.getElementById("gradeBtn").addEventListener("click", () => {
+      const exam = EXAMS[activeExamIndex];
+      exam.questions.forEach(q => {
+        lastResults[q.id] = evaluateQuestionDual(q, state.answers[q.id] || "");
+      });
+      renderExam();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("resetExamBtn").addEventListener("click", () => {
+      const exam = EXAMS[activeExamIndex];
+      exam.questions.forEach(q => {
+        delete state.answers[q.id];
+        delete lastResults[q.id];
+      });
+      saveState();
+      renderExam();
+    });
+
+    renderTabs();
+    bindModeButtons();
+    renderExam();
+  </script>
+</body>
+</html>
